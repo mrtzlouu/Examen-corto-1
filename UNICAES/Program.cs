@@ -40,6 +40,7 @@
             Console.WriteLine("6. Buscar un estudiante.");
             Console.WriteLine("7. Mostrar estadisticas.");
             Console.WriteLine("8. Mostrar ranking de alumnos.");
+            Console.WriteLine("9. Eliminar un estudiante.");
             Console.WriteLine("9. Salir del programa.");
             Console.Write("Seleccione una opción: ");
 
@@ -71,6 +72,9 @@
                 case 8:
                     MostrarRanking();
                     break;
+                case 9:
+                    EliminarEstudiante();
+                    break;
                 default:
                     if (opcion == 9)
                     {
@@ -90,6 +94,8 @@
     //_______________________________________________________________________________________
     //FUNCIONES PRINCIPALES
     //_______________________________________________________________________________________
+
+    //1. Función para registrar un estudiante, seleccionando facultad y carrera, y validando que no se exceda el máximo de 50 estudiantes por carrera
     static void RegistrarEstudiante()
     {
         int facultad;
@@ -153,6 +159,8 @@
 
         } while (true);
     }
+
+    //2. Función para registrar notas de un estudiante, seleccionando facultad, carrera y estudiante
     static void RegistrarNotas()
     {
         int facultad;
@@ -215,6 +223,7 @@
         Console.ReadKey();
     }
 
+    //3. Función para editar notas de un estudiante, seleccionando facultad, carrera, estudiante, materia y periodo
     static void EditarNotas()
     {
         int facultad;
@@ -298,31 +307,532 @@
         Console.WriteLine("Presione cualquier tecla para continuar.");
         Console.ReadKey();
     }
+
+    //4. Función para registrar asistencia de un estudiante, seleccionando facultad, carrera y estudiante
     static void RegistrarAsistencia()
     {
-     
+        int facultad;
+        int carrera;
+        int estudiante;
+
+        facultad = SeleccionarFacultad();
+        if (facultad == 0)
+            return;
+
+        switch (facultad)
+        {
+            case 1:
+                carrera = FacultadHumanidades();
+                break;
+            case 2:
+                carrera = FacultadCiencias();
+                break;
+            case 3:
+                carrera = FacultadIngenieria();
+                break;
+            case 4:
+                carrera = FacultadMedicina();
+                break;
+            default:
+                carrera = Maestrias();
+                break;
+        }
+
+        if (carrera == 0)
+            return;
+
+        estudiante = SeleccionarEstudiante(facultad, carrera);
+        if (estudiante == -1)
+            return;
+
+        Console.Clear();
+        Console.WriteLine("Estudiante seleccionado: " + nombre[estudiante]);
+
+        int sumaClasesTotales = 0;
+        int sumaClasesAsistidas = 0;
+
+        for (int periodo = 1; periodo <= 3; periodo++)
+        {
+            Console.WriteLine(". . . PERIODO " + periodo + " . . .");
+
+            int clasesTotales;
+            do
+            {
+                clasesTotales = LeerEntero("Ingrese la cantidad de clases impartidas: ");
+                if (clasesTotales <= 0)
+                    Console.WriteLine("La cantidad de clases debe ser mayor a 0. Intente de nuevo.");
+
+            } while (clasesTotales <= 0);
+
+            int clasesAsistidas = LeerClasesAsistidas("Ingrese la cantidad de clases asistidas: ", clasesTotales);
+
+            sumaClasesTotales += clasesTotales;
+            sumaClasesAsistidas += clasesAsistidas;
+        }
+
+        clasesTotalesArr[estudiante] = sumaClasesTotales;
+        clasesAsistidasArr[estudiante] = sumaClasesAsistidas;
+        porcentajeAsistenciaArr[estudiante] = Math.Round((double)sumaClasesAsistidas / sumaClasesTotales * 100, 2);
+
+        Console.WriteLine("Porcentaje de asistencia: " + porcentajeAsistenciaArr[estudiante] + "%");
+
+        if (porcentajeAsistenciaArr[estudiante] >= 75)
+            Console.WriteLine("El alumno cumple con la asistencia mínima.");
+        else
+            Console.WriteLine("El alumno NO cumple con la asistencia mínima.");
+
+        Console.WriteLine("Presione cualquier tecla para continuar.");
+        Console.ReadKey();
     }
 
+    //5. Función para mostrar estudiantes de una facultad y carrera, mostrando sus datos y promedio final de cada materia
     static void MostrarEstudiantes()
     {
+        int facultad;
+        int carrera;
 
+        facultad = SeleccionarFacultad();
+        if (facultad == 0)
+            return;
+
+        switch (facultad)
+        {
+            case 1:
+                carrera = FacultadHumanidades();
+                break;
+            case 2:
+                carrera = FacultadCiencias();
+                break;
+            case 3:
+                carrera = FacultadIngenieria();
+                break;
+            case 4:
+                carrera = FacultadMedicina();
+                break;
+            default:
+                carrera = Maestrias();
+                break;
+        }
+
+        if (carrera == 0)
+            return;
+
+        Console.Clear();
+        Console.WriteLine(". . . LISTADO DE ESTUDIANTES . . .");
+
+        bool hayEstudiantes = false;
+
+        for (int i = 0; i < totalEstudiantes; i++)
+        {
+            if (facultadEst[i] == facultad && carreraEst[i] == carrera)
+            {
+                hayEstudiantes = true;
+
+                Console.WriteLine("Nombre: " + nombre[i]);
+                Console.WriteLine("Carnet: " + carnet[i]);
+                Console.WriteLine("Edad: " + edadEst[i]);
+
+                for (int materia = 0; materia < 3; materia++)
+                    Console.WriteLine("Promedio Materia " + (materia + 1) + ": " + PromedioMateria(i, materia));
+
+                if (clasesTotalesArr[i] == 0)
+                    Console.WriteLine("Asistencia: No registrada.");
+                else
+                    Console.WriteLine("Asistencia: " + porcentajeAsistenciaArr[i] + "%");
+
+                Console.WriteLine(". . . . . . . . . . . . . . . . . . . . . .");
+            }
+        }
+
+        if (!hayEstudiantes)
+            Console.WriteLine("No hay estudiantes registrados en esta carrera.");
+
+        Console.WriteLine("Presione cualquier tecla para continuar.");
+        Console.ReadKey();
     }
 
+    //6. Función para buscar un estudiante por su carnet, mostrando sus datos y promedio final de cada materia
     static void BuscarEstudiante()
     {
+        Console.Clear();
+        Console.Write("Ingrese el carnet del estudiante a buscar: ");
+        string carnetBuscado = Console.ReadLine() ?? "";
 
+        int indice = -1;
+        for (int i = 0; i < totalEstudiantes; i++)
+        {
+            if (carnet[i] == carnetBuscado)
+            {
+                indice = i;
+                break;
+            }
+        }
+
+        if (indice == -1)
+        {
+            Console.WriteLine("No se encontró ningún estudiante con ese carnet.");
+        }
+        else
+        {
+            Console.WriteLine(". . . ESTUDIANTE ENCONTRADO . . .");
+            Console.WriteLine("Nombre: " + nombre[indice]);
+            Console.WriteLine("Carnet: " + carnet[indice]);
+            Console.WriteLine("Edad: " + edadEst[indice]);
+            Console.WriteLine("Facultad: " + NombreFacultad(facultadEst[indice]));
+            Console.WriteLine("Carrera: " + NombreCarrera(facultadEst[indice], carreraEst[indice]));
+
+            for (int materia = 0; materia < 3; materia++)
+                Console.WriteLine("Promedio Materia " + (materia + 1) + ": " + PromedioMateria(indice, materia));
+
+            if (clasesTotalesArr[indice] == 0)
+                Console.WriteLine("Asistencia: No registrada.");
+            else
+                Console.WriteLine("Asistencia: " + porcentajeAsistenciaArr[indice] + "%");
+        }
+
+        Console.WriteLine("Presione cualquier tecla para continuar.");
+        Console.ReadKey();
     }
 
+    //7. Función para mostrar estadísticas de estudiantes por facultad y carrera, incluyendo cantidad de estudiantes, promedio general y porcentaje de asistencia
     static void MostrarEstadisticas()
     {
+        Console.Clear();
+        Console.WriteLine(". . . ESTADÍSTICAS GENERALES . . .");
 
+        if (totalEstudiantes == 0)
+        {
+            Console.WriteLine("No hay estudiantes registrados todavía.");
+            Console.WriteLine("Presione cualquier tecla para continuar.");
+            Console.ReadKey();
+            return;
+        }
+
+        double sumaNotasUniversidad = 0;
+        int cantidadNotasUniversidad = 0;
+
+        int aprobadosNotaUniversidad = 0;
+        int reprobadosNotaUniversidad = 0;
+
+        int aprobadosAsistenciaUniversidad = 0;
+        int reprobadosAsistenciaUniversidad = 0;
+        int totalConAsistencia = 0;
+
+        for (int i = 0; i < totalEstudiantes; i++)
+        {
+            double sumaMateriasEstudiante = 0;
+
+            for (int materia = 0; materia < 3; materia++)
+            {
+                double promedioMateria = PromedioMateria(i, materia);
+                sumaNotasUniversidad += promedioMateria;
+                cantidadNotasUniversidad++;
+                sumaMateriasEstudiante += promedioMateria;
+            }
+
+            double promedioEstudiante = Math.Round(sumaMateriasEstudiante / 3, 2);
+
+            if (promedioEstudiante >= 6.0)
+                aprobadosNotaUniversidad++;
+            else
+                reprobadosNotaUniversidad++;
+
+            if (clasesTotalesArr[i] > 0)
+            {
+                totalConAsistencia++;
+                if (porcentajeAsistenciaArr[i] >= 75)
+                    aprobadosAsistenciaUniversidad++;
+                else
+                    reprobadosAsistenciaUniversidad++;
+            }
+        }
+
+        double promedioGeneralUniversidad = Math.Round(sumaNotasUniversidad / cantidadNotasUniversidad, 2);
+
+        Console.WriteLine("Promedio general de la universidad: " + promedioGeneralUniversidad);
+        Console.WriteLine(". . . . . . . . . . . . . . . . . . . . . .");
+        Console.WriteLine("Aprobados por nota: " + aprobadosNotaUniversidad + " (" + Math.Round((double)aprobadosNotaUniversidad / totalEstudiantes * 100, 2) + "%)");
+        Console.WriteLine("Reprobados por nota: " + reprobadosNotaUniversidad + " (" + Math.Round((double)reprobadosNotaUniversidad / totalEstudiantes * 100, 2) + "%)");
+
+        if (totalConAsistencia == 0)
+        {
+            Console.WriteLine("Asistencia: No hay asistencia registrada todavía.");
+        }
+        else
+        {
+            Console.WriteLine("Aprobados por asistencia: " + aprobadosAsistenciaUniversidad + " (" + Math.Round((double)aprobadosAsistenciaUniversidad / totalConAsistencia * 100, 2) + "%)");
+            Console.WriteLine("Reprobados por asistencia: " + reprobadosAsistenciaUniversidad + " (" + Math.Round((double)reprobadosAsistenciaUniversidad / totalConAsistencia * 100, 2) + "%)");
+        }
+
+        Console.WriteLine(". . . . . . . . . . . . . . . . . . . . . .");
+        Console.WriteLine("Presione cualquier tecla para ver el detalle por facultad y carrera.");
+        Console.ReadKey();
+
+        for (int facultad = 1; facultad <= 5; facultad++)
+        {
+            for (int carrera = 1; carrera <= 3; carrera++)
+            {
+                if (contadorPorCarrera[facultad - 1, carrera - 1] == 0)
+                    continue;
+
+                double notaMasAlta = 0;
+                double notaMasBaja = 10;
+
+                int aprobadosNota = 0;
+                int reprobadosNota = 0;
+
+                int aprobadosAsistencia = 0;
+                int reprobadosAsistencia = 0;
+                int conAsistencia = 0;
+
+                int cantidadEstudiantes = 0;
+
+                for (int i = 0; i < totalEstudiantes; i++)
+                {
+                    if (facultadEst[i] != facultad || carreraEst[i] != carrera)
+                        continue;
+
+                    cantidadEstudiantes++;
+                    double sumaMateriasEstudiante = 0;
+
+                    for (int materia = 0; materia < 3; materia++)
+                    {
+                        double promedioMateria = PromedioMateria(i, materia);
+                        sumaMateriasEstudiante += promedioMateria;
+
+                        if (promedioMateria > notaMasAlta)
+                            notaMasAlta = promedioMateria;
+
+                        if (promedioMateria < notaMasBaja)
+                            notaMasBaja = promedioMateria;
+                    }
+
+                    double promedioEstudiante = Math.Round(sumaMateriasEstudiante / 3, 2);
+
+                    if (promedioEstudiante >= 6.0)
+                        aprobadosNota++;
+                    else
+                        reprobadosNota++;
+
+                    if (clasesTotalesArr[i] > 0)
+                    {
+                        conAsistencia++;
+                        if (porcentajeAsistenciaArr[i] >= 75)
+                            aprobadosAsistencia++;
+                        else
+                            reprobadosAsistencia++;
+                    }
+                }
+
+                Console.Clear();
+                Console.WriteLine(NombreFacultad(facultad) + " - " + NombreCarrera(facultad, carrera));
+                Console.WriteLine("Cantidad de estudiantes: " + cantidadEstudiantes);
+                Console.WriteLine("Nota más alta: " + notaMasAlta);
+                Console.WriteLine("Nota más baja: " + notaMasBaja);
+                Console.WriteLine("Aprobados por nota: " + aprobadosNota + " (" + Math.Round((double)aprobadosNota / cantidadEstudiantes * 100, 2) + "%)");
+                Console.WriteLine("Reprobados por nota: " + reprobadosNota + " (" + Math.Round((double)reprobadosNota / cantidadEstudiantes * 100, 2) + "%)");
+
+                if (conAsistencia == 0)
+                {
+                    Console.WriteLine("Asistencia: No hay asistencia registrada todavía.");
+                }
+                else
+                {
+                    Console.WriteLine("Aprobados por asistencia: " + aprobadosAsistencia + " (" + Math.Round((double)aprobadosAsistencia / conAsistencia * 100, 2) + "%)");
+                    Console.WriteLine("Reprobados por asistencia: " + reprobadosAsistencia + " (" + Math.Round((double)reprobadosAsistencia / conAsistencia * 100, 2) + "%)");
+                }
+
+                Console.WriteLine(". . . . . . . . . . . . . . . . . . . . . .");
+                Console.WriteLine("Presione cualquier tecla para continuar.");
+                Console.ReadKey();
+            }
+        }
     }
 
+    //8. Función para mostrar el ranking de alumnos por promedio final, mostrando los 10 mejores promedios y sus datos
     static void MostrarRanking()
     {
+        Console.Clear();
+        Console.WriteLine(". . . RANKING GENERAL DE LA UNIVERSIDAD . . .");
 
+        int mejorUniversidad = -1;
+        int peorUniversidad = -1;
+        double puntajeMasAlto = -1;
+        double puntajeMasBajo = 11;
+
+        for (int i = 0; i < totalEstudiantes; i++)
+        {
+            if (clasesTotalesArr[i] == 0)
+                continue;
+
+            double puntaje = PuntajeEstudiante(i);
+
+            if (puntaje > puntajeMasAlto)
+            {
+                puntajeMasAlto = puntaje;
+                mejorUniversidad = i;
+            }
+
+            if (puntaje < puntajeMasBajo)
+            {
+                puntajeMasBajo = puntaje;
+                peorUniversidad = i;
+            }
+        }
+
+        if (mejorUniversidad == -1)
+        {
+            Console.WriteLine("No hay suficientes datos todavía (se necesita nota y asistencia registradas).");
+        }
+        else
+        {
+            Console.WriteLine("Mejor estudiante: " + nombre[mejorUniversidad] + " - Puntaje: " + puntajeMasAlto);
+            Console.WriteLine("Peor estudiante: " + nombre[peorUniversidad] + " - Puntaje: " + puntajeMasBajo);
+        }
+
+        Console.WriteLine(". . . . . . . . . . . . . . . . . . . . . .");
+        Console.WriteLine("Presione cualquier tecla para ver el ranking por facultad y carrera.");
+        Console.ReadKey();
+
+        for (int facultad = 1; facultad <= 5; facultad++)
+        {
+            for (int carrera = 1; carrera <= 3; carrera++)
+            {
+                if (contadorPorCarrera[facultad - 1, carrera - 1] == 0)
+                    continue;
+
+                int mejorCarrera = -1;
+                int peorCarrera = -1;
+                double puntajeAltoCarrera = -1;
+                double puntajeBajoCarrera = 11;
+
+                int aprobados = 0;
+                int reprobados = 0;
+                int cantidadEstudiantes = 0;
+
+                for (int i = 0; i < totalEstudiantes; i++)
+                {
+                    if (facultadEst[i] != facultad || carreraEst[i] != carrera)
+                        continue;
+
+                    cantidadEstudiantes++;
+
+                    if (PromedioEstudiante(i) >= 6.0)
+                        aprobados++;
+                    else
+                        reprobados++;
+
+                    if (clasesTotalesArr[i] == 0)
+                        continue;
+
+                    double puntaje = PuntajeEstudiante(i);
+
+                    if (puntaje > puntajeAltoCarrera)
+                    {
+                        puntajeAltoCarrera = puntaje;
+                        mejorCarrera = i;
+                    }
+
+                    if (puntaje < puntajeBajoCarrera)
+                    {
+                        puntajeBajoCarrera = puntaje;
+                        peorCarrera = i;
+                    }
+                }
+
+                Console.Clear();
+                Console.WriteLine(NombreFacultad(facultad) + " - " + NombreCarrera(facultad, carrera));
+                Console.WriteLine("Aprobados: " + Math.Round((double)aprobados / cantidadEstudiantes * 100, 2) + "%");
+                Console.WriteLine("Reprobados: " + Math.Round((double)reprobados / cantidadEstudiantes * 100, 2) + "%");
+
+                if (mejorCarrera == -1)
+                    Console.WriteLine("No hay suficientes datos de asistencia para el ranking todavía.");
+                else
+                {
+                    Console.WriteLine("Mejor estudiante: " + nombre[mejorCarrera] + " - Puntaje: " + puntajeAltoCarrera);
+                    Console.WriteLine("Peor estudiante: " + nombre[peorCarrera] + " - Puntaje: " + puntajeBajoCarrera);
+                }
+
+                Console.WriteLine(". . . . . . . . . . . . . . . . . . . . . .");
+                Console.WriteLine("Presione cualquier tecla para continuar.");
+                Console.ReadKey();
+            }
+        }
     }
 
+    //9. Función para eliminar un estudiante, seleccionando facultad, carrera y estudiante, y confirmando la eliminación
+    static void EliminarEstudiante()
+    {
+        int facultad;
+        int carrera;
+        int estudiante;
+
+        facultad = SeleccionarFacultad();
+        if (facultad == 0)
+            return;
+
+        switch (facultad)
+        {
+            case 1:
+                carrera = FacultadHumanidades();
+                break;
+            case 2:
+                carrera = FacultadCiencias();
+                break;
+            case 3:
+                carrera = FacultadIngenieria();
+                break;
+            case 4:
+                carrera = FacultadMedicina();
+                break;
+            default:
+                carrera = Maestrias();
+                break;
+        }
+
+        if (carrera == 0)
+            return;
+
+        estudiante = SeleccionarEstudiante(facultad, carrera);
+        if (estudiante == -1)
+            return;
+
+        Console.Clear();
+        Console.WriteLine("Estudiante a eliminar: " + nombre[estudiante] + " - Carnet: " + carnet[estudiante]);
+        Console.WriteLine("¿Está seguro que desea eliminarlo? (SI/NO)");
+        string confirmar = LeerTexto("Respuesta: ").ToUpper();
+
+        if (confirmar != "SI")
+        {
+            Console.WriteLine("Eliminación cancelada.");
+            Console.ReadKey();
+            return;
+        }
+
+        contadorPorCarrera[facultadEst[estudiante] - 1, carreraEst[estudiante] - 1]--;
+
+        for (int i = estudiante; i < totalEstudiantes - 1; i++)
+        {
+            nombre[i] = nombre[i + 1];
+            carnet[i] = carnet[i + 1];
+            edadEst[i] = edadEst[i + 1];
+            facultadEst[i] = facultadEst[i + 1];
+            carreraEst[i] = carreraEst[i + 1];
+            clasesTotalesArr[i] = clasesTotalesArr[i + 1];
+            clasesAsistidasArr[i] = clasesAsistidasArr[i + 1];
+            porcentajeAsistenciaArr[i] = porcentajeAsistenciaArr[i + 1];
+
+            for (int materia = 0; materia < 3; materia++)
+                for (int periodo = 0; periodo < 3; periodo++)
+                    notas[i, materia, periodo] = notas[i + 1, materia, periodo];
+        }
+
+        totalEstudiantes--;
+
+        Console.WriteLine("Estudiante eliminado con éxito.");
+        Console.WriteLine("Presione cualquier tecla para continuar.");
+        Console.ReadKey();
+    }
 
     //_______________________________________________________________________________________
     //VALIDACIONES 
@@ -485,6 +995,22 @@
         return edad;
     }
 
+    //7. Función para leer y validar las clases asistidas (no puede ser mayor a las clases totales)
+    static int LeerClasesAsistidas(string mensaje, int clasesTotales)
+    {
+        int valor;
+        do
+        {
+            valor = LeerEntero(mensaje);
+
+            if (valor > clasesTotales)
+                Console.WriteLine("Las clases asistidas no pueden ser mayores a las clases totales. Intente de nuevo.");
+
+        } while (valor > clasesTotales);
+
+        return valor;
+    }
+
     //_______________________________________________________________________________________
     //FUNCIONES SECUNDARIAS UTILIDADES DE NEGOCIO
     //_______________________________________________________________________________________
@@ -536,7 +1062,6 @@
     //2. Funcion para la division del 100% en notas (50% actividades (permitidas hasta 5) y 50% examen parcial)
     static double RegistarNotas()
     {
-
         do
         {
             Console.WriteLine("Ingrese la cantidad de actividades (máximo 5):");
@@ -591,6 +1116,81 @@
             suma += notas[estudiante, materia, periodo];
 
         return Math.Round(suma / 3, 2);
+    }
+
+    //5. Función para obtener el nombre de la facultad según su número
+    static string NombreFacultad(int facultad)
+    {
+        switch (facultad)
+        {
+            case 1: return "Ciencias Humanisticas";
+            case 2: return "Ciencias Empresariales";
+            case 3: return "Ingeniería y Arquitectura";
+            case 4: return "Ciencias de la Salud";
+            default: return "Maestrías";
+        }
+    }
+
+    //6. Función para obtener el nombre de la carrera según la facultad y su número
+    static string NombreCarrera(int facultad, int carrera)
+    {
+        switch (facultad)
+        {
+            case 1:
+                switch (carrera)
+                {
+                    case 1: return "Licenciatura en comunicaciones y periodismo";
+                    case 2: return "Licenciatura en diseño Gráfico";
+                    default: return "Licenciatura en idioma inglés";
+                }
+            case 2:
+                switch (carrera)
+                {
+                    case 1: return "Licenciatura en contaduría pública";
+                    case 2: return "Licenciatura en Administración de empresas";
+                    default: return "Licenciatura en ciencias jurídicas";
+                }
+            case 3:
+                switch (carrera)
+                {
+                    case 1: return "Ingeniería Civil";
+                    case 2: return "Ingeniería en desarrollo de software";
+                    default: return "Arquitectura";
+                }
+            case 4:
+                switch (carrera)
+                {
+                    case 1: return "Doctorado en Medicina";
+                    case 2: return "Licenciatura en Enfermería";
+                    default: return "Licenciatura en Química y Farmacia";
+                }
+            default:
+                switch (carrera)
+                {
+                    case 1: return "Maestría en Educación";
+                    case 2: return "Maestría en Administración de Empresas";
+                    default: return "Maestría en Ingeniería";
+                }
+        }
+    }
+
+    //7. Función para calcular el promedio general de un estudiante (promedio de sus 3 materias)
+    static double PromedioEstudiante(int estudiante)
+    {
+        double suma = 0;
+        for (int materia = 0; materia < 3; materia++)
+            suma += PromedioMateria(estudiante, materia);
+
+        return Math.Round(suma / 3, 2);
+    }
+
+    //8. Función para calcular el puntaje combinado de un estudiante (50% nota, 50% asistencia)
+    static double PuntajeEstudiante(int estudiante)
+    {
+        double notaEstudiante = PromedioEstudiante(estudiante);
+        double asistenciaEnEscalaDiez = porcentajeAsistenciaArr[estudiante] / 10;
+
+        return Math.Round((notaEstudiante + asistenciaEnEscalaDiez) / 2, 2);
     }
 
     //_______________________________________________________________________________________
@@ -760,5 +1360,3 @@
         return opcion;
     }
 }
-
-
