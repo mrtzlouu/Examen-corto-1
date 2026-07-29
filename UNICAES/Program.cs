@@ -11,7 +11,7 @@
     static int[] edadEst = new int[750];
     static int[] facultadEst = new int[750];
     static int[] carreraEst = new int[750];
-    static double[,] notas = new double[750, 3];
+    static double[,,] notas = new double[750, 3, 3];
     static int[] clasesTotalesArr = new int[750];
     static int[] clasesAsistidasArr = new int[750];
     static double[] porcentajeAsistenciaArr = new double[750];
@@ -153,16 +153,154 @@
 
         } while (true);
     }
-
     static void RegistrarNotas()
     {
+        int facultad;
+        int carrera;
+        int estudiante;
+
+        facultad = SeleccionarFacultad();
+        if (facultad == 0)
+            return;
+
+        switch (facultad)
+        {
+            case 1:
+                carrera = FacultadHumanidades();
+                break;
+            case 2:
+                carrera = FacultadCiencias();
+                break;
+            case 3:
+                carrera = FacultadIngenieria();
+                break;
+            case 4:
+                carrera = FacultadMedicina();
+                break;
+            default:
+                carrera = Maestrias();
+                break;
+        }
+
+        if (carrera == 0)
+            return;
+
+        estudiante = SeleccionarEstudiante(facultad, carrera);
+        if (estudiante == -1)
+            return;
+
+        Console.Clear();
+        Console.WriteLine("Estudiante seleccionado: " + nombre[estudiante]);
+
+        for (int materia = 0; materia < 3; materia++)
+        {
+            Console.WriteLine(". . . MATERIA " + (materia + 1) + " . . .");
+
+            for (int periodo = 0; periodo < 3; periodo++)
+            {
+                Console.WriteLine("Periodo " + (periodo + 1) + ":");
+                notas[estudiante, materia, periodo] = RegistarNotas();
+            }
+
+            double promedioFinal = PromedioMateria(estudiante, materia);
+            Console.WriteLine("Promedio final de la materia " + (materia + 1) + ": " + promedioFinal);
+
+            if (promedioFinal >= 6.0)
+                Console.WriteLine("El alumno APROBÓ la materia.");
+            else
+                Console.WriteLine("El alumno REPROBÓ la materia.");
+        }
+
+        Console.WriteLine("Presione cualquier tecla para continuar.");
+        Console.ReadKey();
     }
 
     static void EditarNotas()
     {
+        int facultad;
+        int carrera;
+        int estudiante;
+        int materia;
+        int periodo;
+
+        facultad = SeleccionarFacultad();
+        if (facultad == 0)
+            return;
+
+        switch (facultad)
+        {
+            case 1:
+                carrera = FacultadHumanidades();
+                break;
+            case 2:
+                carrera = FacultadCiencias();
+                break;
+            case 3:
+                carrera = FacultadIngenieria();
+                break;
+            case 4:
+                carrera = FacultadMedicina();
+                break;
+            default:
+                carrera = Maestrias();
+                break;
+        }
+
+        if (carrera == 0)
+            return;
+
+        estudiante = SeleccionarEstudiante(facultad, carrera);
+        if (estudiante == -1)
+            return;
+
+        Console.Clear();
+        Console.WriteLine("Estudiante seleccionado: " + nombre[estudiante]);
+
+        do
+        {
+            Console.WriteLine("¿Qué materia desea editar?");
+            Console.WriteLine("1. Materia 1.");
+            Console.WriteLine("2. Materia 2.");
+            Console.WriteLine("3. Materia 3.");
+            Console.Write("Seleccione una opción: ");
+            materia = LeerEntero("");
+
+            if (materia < 1 || materia > 3)
+                Console.WriteLine("Opción inválida.");
+
+        } while (materia < 1 || materia > 3);
+
+        do
+        {
+            Console.WriteLine(". . . NOTAS ACTUALES DE LA MATERIA " + materia + " . . .");
+            Console.WriteLine("1. Periodo 1. Nota actual: " + notas[estudiante, materia - 1, 0]);
+            Console.WriteLine("2. Periodo 2. Nota actual: " + notas[estudiante, materia - 1, 1]);
+            Console.WriteLine("3. Periodo 3. Nota actual: " + notas[estudiante, materia - 1, 2]);
+            Console.Write("Seleccione el periodo a editar: ");
+            periodo = LeerEntero("");
+
+            if (periodo < 1 || periodo > 3)
+                Console.WriteLine("Opción inválida.");
+
+        } while (periodo < 1 || periodo > 3);
+
+        Console.WriteLine("Ingresando la nueva nota para el periodo " + periodo + ":");
+        notas[estudiante, materia - 1, periodo - 1] = RegistarNotas();
+
+        double promedioFinal = PromedioMateria(estudiante, materia - 1);
+        Console.WriteLine("Nuevo promedio final de la materia: " + promedioFinal);
+
+        if (promedioFinal >= 6.0)
+            Console.WriteLine("El alumno APROBÓ la materia.");
+        else
+            Console.WriteLine("El alumno REPROBÓ la materia.");
+
+        Console.WriteLine("Presione cualquier tecla para continuar.");
+        Console.ReadKey();
     }
     static void RegistrarAsistencia()
     {
+     
     }
 
     static void MostrarEstudiantes()
@@ -251,7 +389,22 @@
         return valor;
     }
 
-    //4. Función para leer un número decimal desde la consola con validación
+    //4. Función para leer y validar una nota (debe estar entre 0 y 10)
+    static double LeerNota(string mensaje)
+    {
+        double nota;
+        do
+        {
+            nota = LeerDouble(mensaje);
+
+            if (nota < 0 || nota > 10)
+                Console.WriteLine("La nota debe estar entre 0 y 10. Intente de nuevo.");
+
+        } while (nota < 0 || nota > 10);
+
+        return nota;
+    }
+
     static double LeerDouble(string mensaje)
     {
         double valor;
@@ -306,6 +459,16 @@
         return valor;
     }
 
+    static bool CarnetExiste(string carnetBuscado)
+    {
+        for (int i = 0; i < totalEstudiantes; i++)
+        {
+            if (carnet[i] == carnetBuscado)
+                return true;
+        }
+        return false;
+    }
+
     //6. Función para leer y validar la edad (mayor a 15 y menor a 50)
     static int LeerEdad(string mensaje)
     {
@@ -326,7 +489,51 @@
     //FUNCIONES SECUNDARIAS UTILIDADES DE NEGOCIO
     //_______________________________________________________________________________________
 
-    //1. Funcion para la division del 100% en notas (50% actividades (permitidas hasta 5) y 50% examen parcial)
+    //1. Función para listar los estudiantes de una carrera y seleccionar uno, devuelve el índice global del estudiante o -1
+    static int SeleccionarEstudiante(int facultad, int carrera)
+    {
+        int[] indices = new int[50];
+        int cantidad = 0;
+
+        for (int i = 0; i < totalEstudiantes; i++)
+        {
+            if (facultadEst[i] == facultad && carreraEst[i] == carrera)
+            {
+                indices[cantidad] = i;
+                cantidad++;
+            }
+        }
+
+        if (cantidad == 0)
+        {
+            Console.WriteLine("No hay estudiantes registrados en esta carrera.");
+            Console.ReadKey();
+            return -1;
+        }
+
+        int opcion;
+        do
+        {
+            Console.Clear();
+            Console.WriteLine(". . . LISTADO DE ESTUDIANTES . . .");
+            for (int i = 0; i < cantidad; i++)
+                Console.WriteLine((i + 1) + ". " + nombre[indices[i]] + " - Carnet: " + carnet[indices[i]]);
+            Console.WriteLine((cantidad + 1) + ". Regresar.");
+            Console.Write("Seleccione un estudiante: ");
+            opcion = LeerEntero("");
+
+            if (opcion < 1 || opcion > cantidad + 1)
+                Console.WriteLine("Opción inválida.");
+
+        } while (opcion < 1 || opcion > cantidad + 1);
+
+        if (opcion == cantidad + 1)
+            return -1;
+
+        return indices[opcion - 1];
+    }
+
+    //2. Funcion para la division del 100% en notas (50% actividades (permitidas hasta 5) y 50% examen parcial)
     static double RegistarNotas()
     {
 
@@ -353,7 +560,7 @@
         return calcularPromedioPeriodo();
     }
 
-    //2. Función para calcular el promedio del periodo
+    //3. Función para calcular el promedio del periodo
     static double calcularPromedioPeriodo()
     {
         double sumaNotas = 0;
@@ -362,30 +569,28 @@
         for (int i = 0; i < cantidaddeactividades; i++)
         {
             Console.WriteLine("Ingrese la nota de la actividad " + (i + 1) + ":");
-            double nota = LeerDouble("");
-
+            double nota = LeerNota("");
             sumaNotas += nota;
         }
 
         promedioActividades = sumaNotas / cantidaddeactividades;
 
         Console.WriteLine("Ingrese la nota del examen parcial:");
-        double notaParcial = LeerDouble("");
+        double notaParcial = LeerNota("");
 
         double promedioPeriodo = (promedioActividades * 0.5) + (notaParcial * 0.5);
         Console.WriteLine("El promedio del periodo es: " + promedioPeriodo);
         return promedioPeriodo;
     }
 
-    //3. Función para verificar si un carnet ya existe en el sistema
-    static bool CarnetExiste(string carnetBuscado)
+    //4. Función para calcular el promedio final de una materia a partir de sus 3 periodos
+    static double PromedioMateria(int estudiante, int materia)
     {
-        for (int i = 0; i < totalEstudiantes; i++)
-        {
-            if (carnet[i] == carnetBuscado)
-                return true;
-        }
-        return false;
+        double suma = 0;
+        for (int periodo = 0; periodo < 3; periodo++)
+            suma += notas[estudiante, materia, periodo];
+
+        return Math.Round(suma / 3, 2);
     }
 
     //_______________________________________________________________________________________
